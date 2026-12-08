@@ -12,6 +12,22 @@ pipeline{
                 
             }
         }
+        stage('Frontend lint and build') {
+            steps {
+                dir('frontend') {
+                    sh "npm ci"
+                    sh "npm run lint"
+                    sh "npm run build"
+                }
+            }
+        }
+        stage('Backend install') {
+            steps {
+                dir('Backend') {
+                    sh "npm ci --omit=dev"
+                }
+            }
+        }
         stage('Sonarqube quality analysis') {
             steps {
                 withSonarQubeEnv('SonarQube-Jenkins') {
