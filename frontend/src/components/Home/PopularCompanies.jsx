@@ -43,7 +43,7 @@ const HeroSection = () => {
                     <p>{element.location}</p>
                   </div>
                 </div>
-                <button>Open Positions {element.openPositions}</button>
+                <button type="button">Open Positions {element.openPositions}</button>
               </div>
             );
           })}

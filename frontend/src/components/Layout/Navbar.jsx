@@ -84,7 +84,7 @@ const Navbar = () => {
                         <></>
                     )}
 
-                    <button onClick={handleLogout}>LOGOUT</button>
+                    <button type="button" onClick={handleLogout}>LOGOUT</button>
                 </ul>
                 <div className="hamburger">
                     <GiHamburgerMenu onClick={() => setShow(!show)} />
