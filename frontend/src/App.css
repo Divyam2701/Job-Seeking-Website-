@@ -598,6 +598,31 @@ p {
   margin: 0 auto;
   gap: 35px;
 }
+.jobs .container .job_filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  justify-content: center;
+}
+.jobs .container .job_filters input {
+  padding: 10px 14px;
+  font-size: 16px;
+  border: 1px solid #d0d5dd;
+  min-width: 260px;
+}
+.jobs .container .job_filters button {
+  padding: 10px 24px;
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+  color: rgb(233, 249, 255);
+  background: #2d5649;
+}
+.jobs .container .job_filters button[type="button"] {
+  color: #2d5649;
+  background: rgb(233, 249, 255);
+}
 .jobs .container .banner {
   display: flex;
   flex-wrap: wrap;

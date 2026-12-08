@@ -3,8 +3,29 @@ import { Job } from "../models/jobSchema.js";
 import ErrorHandler from "../middlewares/error.js";
 
 
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export const getAllJobs = catchAsyncErrors(async (req, res, next) => {
-  const jobs = await Job.find({ expired: false });
+  const { keyword, location } = req.query;
+  const filter = { expired: false };
+
+  if (keyword && keyword.trim()) {
+    const pattern = new RegExp(escapeRegex(keyword.trim()), "i");
+    filter.$or = [
+      { title: pattern },
+      { description: pattern },
+      { category: pattern },
+    ];
+  }
+
+  if (location && location.trim()) {
+    const pattern = new RegExp(escapeRegex(location.trim()), "i");
+    filter.$and = [
+      { $or: [{ country: pattern }, { city: pattern }, { location: pattern }] },
+    ];
+  }
+
+  const jobs = await Job.find(filter);
   res.status(200).json({
     success: true,
     jobs,
