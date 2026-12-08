@@ -12,16 +12,16 @@ const Footer = () => {
         <footer className={isAuthorized ? "footerShow" : "footerHide"}>
       <div>&copy; All Rights Reserved By JobSeeking</div>
       <div>
-        <Link to={"https://www.facebook.com/profile.php?id=100030535123397"} target="_blank">
+        <Link to={"https://www.facebook.com/profile.php?id=100030535123397"} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
           <FaFacebookF />
         </Link>
-        <Link to={"https://www.youtube.com/@CodeWithZeeshu"} target="_blank">
+        <Link to={"https://www.youtube.com/@CodeWithZeeshu"} target="_blank" rel="noopener noreferrer" aria-label="YouTube">
           <FaYoutube />
         </Link>
-        <Link to={"https://www.youtube.com/@CodeWithZeeshu"} target="_blank">
+        <Link to={"https://www.youtube.com/@CodeWithZeeshu"} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
           <FaLinkedin />
         </Link>
-        <Link to={"https://www.instagram.com/z_4_zeeshuuu/"} target="_blank">
+        <Link to={"https://www.instagram.com/z_4_zeeshuuu/"} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
           <RiInstagramFill />
         </Link>
       </div>
