@@ -1,6 +1,7 @@
 import { catchAsyncErrors } from "../middlewares/catchAsyncError.js";
 import { Job } from "../models/jobSchema.js";
 import ErrorHandler from "../middlewares/error.js";
+import { ROLES } from "../models/userSchema.js";
 
 
 export const getAllJobs = catchAsyncErrors(async (req, res, next) => {
@@ -13,7 +14,7 @@ export const getAllJobs = catchAsyncErrors(async (req, res, next) => {
 
 export const postJob = catchAsyncErrors(async (req,res,next) => {
     const{role} = req.user;
-    if (role === "Job Seeker") {
+    if (role === ROLES.SEEKER) {
         return next(
             new ErrorHandler(
                 "Job Seeker is not allowed to access this resources!",
@@ -75,7 +76,7 @@ export const postJob = catchAsyncErrors(async (req,res,next) => {
 
 export const getMyJobs = catchAsyncErrors(async (req, res, next) => {
   const { role } = req.user;
-  if (role === "Job Seeker") {
+  if (role === ROLES.SEEKER) {
     return next(
       new ErrorHandler("Job Seeker not allowed to access this resource.", 400)
     );
@@ -89,7 +90,7 @@ export const getMyJobs = catchAsyncErrors(async (req, res, next) => {
 
 export const updateJob = catchAsyncErrors(async (req, res, next) => {
   const { role } = req.user;
-  if (role === "Job Seeker") {
+  if (role === ROLES.SEEKER) {
     return next(
       new ErrorHandler("Job Seeker not allowed to access this resource.", 400)
     );
@@ -113,7 +114,7 @@ export const updateJob = catchAsyncErrors(async (req, res, next) => {
 
 export const deleteJob = catchAsyncErrors(async (req, res, next) => {
   const { role } = req.user;
-  if (role === "Job Seeker") {
+  if (role === ROLES.SEEKER) {
     return next(
       new ErrorHandler("Job Seeker not allowed to access this resource.", 400)
     );

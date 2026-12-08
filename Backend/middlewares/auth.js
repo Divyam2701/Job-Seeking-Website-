@@ -7,10 +7,10 @@ export const isAuthenticated = (req, res, next) => {
   // Hardcoded user, always authorized
   req.user = {
     _id: "000000000000000000000000",
-    name: "Demo User",
+    fullName: "Demo User",
     email: "demo@example.com",
-    role: "Employer", // or "Job Seeker"
-    phone: "1234567890"
+    role: "employer", // or "seeker"
+    phoneNumber: "1234567890"
   };
   next();
 };

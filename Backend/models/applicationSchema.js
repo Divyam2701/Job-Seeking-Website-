@@ -1,24 +1,21 @@
 import mongoose from "mongoose";
-import validator from "validator";
 
 const applicationSchema = new mongoose.Schema({
-    name: {
+    fullName: {
       type: String,
       required: [true, "Please enter your Name!"],
-      minLength: [3, "Name must contain at least 3 Characters!"],
-      maxLength: [30, "Name cannot exceed 30 Characters!"],
     },
     email: {
       type: String,
       required: [true, "Please enter your Email!"],
-      validate: [validator.isEmail, "Please provide a valid Email!"],
+      lowercase: true,
     },
     coverLetter: {
       type: String,
       required: [true, "Please provide a cover letter!"],
     },
-    phone: {
-      type: Number,
+    phoneNumber: {
+      type: String,
       required: [true, "Please enter your Phone Number!"],
     },
     address: {
@@ -38,28 +35,28 @@ const applicationSchema = new mongoose.Schema({
     applicantID: {
       user: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
+        ref: "users",
         required: true,
       },
       role: {
         type: String,
-        enum: ["Job Seeker"],
+        enum: ["seeker"],
         required: true,
       },
     },
     employerID: {
       user: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
+        ref: "users",
         required: true,
       },
       role: {
         type: String,
-        enum: ["Employer"],
+        enum: ["employer"],
         required: true,
       },
     },
-  });
+  }, { timestamps: true });
   
 export const Application = mongoose.model("Application", applicationSchema);
   

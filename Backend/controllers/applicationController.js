@@ -1,5 +1,6 @@
 import { catchAsyncErrors } from "../middlewares/catchAsyncError.js";
 import ErrorHandler from "../middlewares/error.js";
+import { ROLES } from "../models/userSchema.js";
 import { Application } from "../models/applicationSchema.js";
 import cloudinary from "cloudinary";
 import {Job} from "../models/jobSchema.js";  
@@ -7,7 +8,7 @@ import {Job} from "../models/jobSchema.js";
 export const employerGetAllApplications = catchAsyncErrors(
     async (req, res, next) => {
       const { role } = req.user;
-      if (role === "Job Seeker") {
+      if (role === ROLES.SEEKER) {
         return next(
           new ErrorHandler("Job Seeker not allowed to access this resource.", 400)
         );
@@ -24,7 +25,7 @@ export const employerGetAllApplications = catchAsyncErrors(
 export const jobseekerGetAllApplications = catchAsyncErrors(
     async (req, res, next) => {
       const { role } = req.user;
-      if (role === "Employer") {
+      if (role === ROLES.EMPLOYER) {
         return next(
           new ErrorHandler("Employer not allowed to access this resource.", 400)
         );
@@ -40,7 +41,7 @@ export const jobseekerGetAllApplications = catchAsyncErrors(
 
 export const jobseekerDeleteApplication = catchAsyncErrors(async function (req, res, next) {
     const { role } = req.user;
-    if (role === "Employer") {
+    if (role === ROLES.EMPLOYER) {
         return next(
             new ErrorHandler("Employer not allowed to access this resource.", 400)
         );
@@ -60,7 +61,7 @@ export const jobseekerDeleteApplication = catchAsyncErrors(async function (req, 
 
 export const postApplication = catchAsyncErrors(async (req, res, next) => {
   const { role } = req.user;
-  if (role === "Employer") {
+  if (role === ROLES.EMPLOYER) {
     return next(
       new ErrorHandler("Employer not allowed to access this resource.", 400)
     );
@@ -87,10 +88,10 @@ export const postApplication = catchAsyncErrors(async (req, res, next) => {
     );
     return next(new ErrorHandler("Failed to upload Resume to Cloudinary", 500));
   }
-  const { name, email, coverLetter, phone, address, jobId } = req.body;
+  const { fullName, email, coverLetter, phoneNumber, address, jobId } = req.body;
   const applicantID = {
     user: req.user._id,
-    role: "Job Seeker",
+    role: ROLES.SEEKER,
   };
   if (!jobId) {
     return next(new ErrorHandler("Job not found!", 404));
@@ -102,13 +103,13 @@ export const postApplication = catchAsyncErrors(async (req, res, next) => {
 
   const employerID = {
     user: jobDetails.postedBy,
-    role: "Employer",
+    role: ROLES.EMPLOYER,
   };
   if (
-    !name ||
+    !fullName ||
     !email ||
     !coverLetter ||
-    !phone ||
+    !phoneNumber ||
     !address ||
     !applicantID ||
     !employerID ||
@@ -117,10 +118,10 @@ export const postApplication = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Please fill all fields.", 400));
   }
   const application = await Application.create({
-    name,
+    fullName,
     email,
     coverLetter,
-    phone,
+    phoneNumber,
     address,
     applicantID,
     employerID,
