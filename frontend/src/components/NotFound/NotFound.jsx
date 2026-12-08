@@ -9,7 +9,7 @@ const NotFound = () => {
     
     <section className='page notfound'>
           <div className="content">
-            <img src="/notfound.png" alt="notfound" />
+            <img src="/notfound.png" alt="404 - page not found illustration" />
             <Link to={'/'}>RETURN TO HOME PAGE</Link>
           </div>
     </section>

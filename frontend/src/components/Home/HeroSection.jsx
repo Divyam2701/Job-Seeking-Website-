@@ -43,7 +43,7 @@ const HeroSection = () => {
             </p>
           </div>
           <div className="image">
-            <img src="/heroS.jpg" alt="hero" />
+            <img src="/heroS.jpg" alt="Illustration of people searching for jobs around the word JOB" />
           </div>
         </div>
         <div className="details">
