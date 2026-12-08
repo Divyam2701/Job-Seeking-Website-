@@ -64,6 +64,27 @@ const MyApplications = () => {
     }
   };
 
+  const withdrawApplication = async (id) => {
+    if (!window.confirm("Withdraw this application? The employer will see it as withdrawn.")) {
+      return;
+    }
+    try {
+      const res = await axios.put(
+        `http://localhost:3000/api/v1/application/withdraw/${id}`,
+        {},
+        { withCredentials: true }
+      );
+      toast.success(res.data.message);
+      setApplications((prevApplication) =>
+        prevApplication.map((application) =>
+          application._id === id ? res.data.application : application
+        )
+      );
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not withdraw application");
+    }
+  };
+
   const openModal = (imageUrl) => {
     setResumeImageUrl(imageUrl);
     setModalOpen(true);
@@ -91,6 +112,7 @@ const MyApplications = () => {
                   element={element}
                   key={element._id}
                   deleteApplication={deleteApplication}
+                  withdrawApplication={withdrawApplication}
                   openModal={openModal}
                 />
               );
@@ -128,7 +150,8 @@ const MyApplications = () => {
 export default MyApplications
 
 
-const JobSeekerCard = ({element, deleteApplication, openModal}) => {
+const JobSeekerCard = ({element, deleteApplication, withdrawApplication, openModal}) => {
+  const isWithdrawn = element.status === "Withdrawn";
   return(
     
     <div className="job_seeker_card">
@@ -157,6 +180,15 @@ const JobSeekerCard = ({element, deleteApplication, openModal}) => {
           />
         </div>
         <div className="btn_area">
+          <p>
+            <span>Status:</span> {element.status || "Pending"}
+          </p>
+          <button
+            onClick={() => withdrawApplication(element._id)}
+            disabled={isWithdrawn}
+          >
+            {isWithdrawn ? "Withdrawn" : "Withdraw Application"}
+          </button>
           <button onClick={() => deleteApplication(element._id)}>
             Delete Application
           </button>
@@ -186,6 +218,9 @@ const EmployerCard = ({ element, openModal }) => {
           </p>
           <p>
             <span>CoverLetter:</span> {element.coverLetter}
+          </p>
+          <p>
+            <span>Status:</span> {element.status || "Pending"}
           </p>
         </div>
         <div className="resume">

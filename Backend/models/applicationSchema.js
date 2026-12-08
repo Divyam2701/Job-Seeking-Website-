@@ -47,6 +47,14 @@ const applicationSchema = new mongoose.Schema({
         required: true,
       },
     },
+    status: {
+      type: String,
+      enum: ["Pending", "Withdrawn"],
+      default: "Pending",
+    },
+    withdrawnAt: {
+      type: Date,
+    },
     employerID: {
       user: {
         type: mongoose.Schema.Types.ObjectId,

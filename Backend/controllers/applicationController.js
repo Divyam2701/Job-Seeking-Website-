@@ -58,6 +58,38 @@ export const jobseekerDeleteApplication = catchAsyncErrors(async function (req, 
 }
 );
 
+export const jobseekerWithdrawApplication = catchAsyncErrors(
+  async (req, res, next) => {
+    const { role } = req.user;
+    if (role === "Employer") {
+      return next(
+        new ErrorHandler("Employer not allowed to access this resource.", 400)
+      );
+    }
+    const { id } = req.params;
+    const application = await Application.findById(id);
+    if (!application) {
+      return next(new ErrorHandler("Application not found!", 404));
+    }
+    if (String(application.applicantID.user) !== String(req.user._id)) {
+      return next(
+        new ErrorHandler("You can only withdraw your own applications.", 403)
+      );
+    }
+    if (application.status === "Withdrawn") {
+      return next(new ErrorHandler("Application already withdrawn.", 400));
+    }
+    application.status = "Withdrawn";
+    application.withdrawnAt = Date.now();
+    await application.save();
+    res.status(200).json({
+      success: true,
+      message: "Application Withdrawn!",
+      application,
+    });
+  }
+);
+
 export const postApplication = catchAsyncErrors(async (req, res, next) => {
   const { role } = req.user;
   if (role === "Employer") {
