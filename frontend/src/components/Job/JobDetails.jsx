@@ -3,14 +3,17 @@ import React, { useState, useEffect, useContext } from "react";
 import axios from "axios";
 import { Context } from '../../main';
 import { Link, useNavigate, useParams } from "react-router-dom";
+import Spinner from "../Layout/Spinner";
 
 const Jobs = () => {
   const { id } = useParams();
   const [job, setJob] = useState({});
+  const [loading, setLoading] = useState(true);
   const navigateTo = useNavigate();
   const { isAuthorized, user } = useContext(Context);
 
   useEffect(() => {
+    setLoading(true);
     axios
       .get(`http://localhost:3000/api/v1/job/${id}`, {
         withCredentials: true,
@@ -20,7 +23,8 @@ const Jobs = () => {
       })
       .catch((error) => {
         console.log(error.response?.data?.message);
-      });
+      })
+      .finally(() => setLoading(false));
   }, [id]);
 
   useEffect(() => {
@@ -34,6 +38,9 @@ const Jobs = () => {
       <section className="jobDetail page">
         <div className="container">
           <h3>Job Details</h3>
+          {loading ? (
+            <Spinner message="Loading job details..." />
+          ) : (
           <div className="banner">
             <p>
               Title: <span> {job.title}</span>
@@ -72,6 +79,7 @@ const Jobs = () => {
               <Link to={`/application/${job._id}`}>Apply Now</Link>
             )}
           </div>
+          )}
         </div>
       </section>
     </>

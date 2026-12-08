@@ -1349,3 +1349,29 @@ nav .hamburger {
     z-index: 11;
   }
 }
+
+.spinner_wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 60px 0;
+  width: 100%;
+}
+.spinner_wrapper .spinner {
+  border-style: solid;
+  border-color: rgb(233, 249, 255);
+  border-top-color: #2d5649;
+  border-radius: 50%;
+  animation: spinner_rotate 0.8s linear infinite;
+}
+.spinner_wrapper p {
+  color: #2d5649;
+  font-size: 18px;
+}
+@keyframes spinner_rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
