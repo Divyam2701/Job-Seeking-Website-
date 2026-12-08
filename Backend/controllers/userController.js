@@ -1,6 +1,6 @@
-import { catchAsyncErrors } from "../middlewares/catchAsyncError.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 import { User } from "../models/userSchema.js";
-import ErrorHandler from "../middlewares/error.js";
+import AppError, { badRequest, forbidden, notFound } from "../utils/AppError.js";
 import {sendToken} from '../utils/jwtToken.js'
 
 

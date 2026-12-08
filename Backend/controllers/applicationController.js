@@ -1,16 +1,14 @@
-import { catchAsyncErrors } from "../middlewares/catchAsyncError.js";
-import ErrorHandler from "../middlewares/error.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import AppError, { badRequest, forbidden, notFound } from "../utils/AppError.js";
 import { Application } from "../models/applicationSchema.js";
 import cloudinary from "cloudinary";
 import {Job} from "../models/jobSchema.js";  
 
-export const employerGetAllApplications = catchAsyncErrors(
+export const employerGetAllApplications = asyncHandler(
     async (req, res, next) => {
       const { role } = req.user;
       if (role === "Job Seeker") {
-        return next(
-          new ErrorHandler("Job Seeker not allowed to access this resource.", 400)
-        );
+        throw forbidden("Job Seeker not allowed to access this resource.");
       }
       const { _id } = req.user;
       const applications = await Application.find({ "employerID.user": _id });
@@ -21,13 +19,11 @@ export const employerGetAllApplications = catchAsyncErrors(
     }
 );
 
-export const jobseekerGetAllApplications = catchAsyncErrors(
+export const jobseekerGetAllApplications = asyncHandler(
     async (req, res, next) => {
       const { role } = req.user;
       if (role === "Employer") {
-        return next(
-          new ErrorHandler("Employer not allowed to access this resource.", 400)
-        );
+        throw forbidden("Employer not allowed to access this resource.");
       }
       const { _id } = req.user;
       const applications = await Application.find({ "applicantID.user": _id });
@@ -38,17 +34,15 @@ export const jobseekerGetAllApplications = catchAsyncErrors(
     }
 );
 
-export const jobseekerDeleteApplication = catchAsyncErrors(async function (req, res, next) {
+export const jobseekerDeleteApplication = asyncHandler(async function (req, res, next) {
     const { role } = req.user;
     if (role === "Employer") {
-        return next(
-            new ErrorHandler("Employer not allowed to access this resource.", 400)
-        );
+        throw forbidden("Employer not allowed to access this resource.");
     }
     const { id } = req.params;
     const application = await Application.findById(id);
     if (!application) {
-        return next(new ErrorHandler("Application not found!", 404));
+        throw notFound("Application not found!");
     }
     await application.deleteOne();
     res.status(200).json({
@@ -58,23 +52,19 @@ export const jobseekerDeleteApplication = catchAsyncErrors(async function (req, 
 }
 );
 
-export const postApplication = catchAsyncErrors(async (req, res, next) => {
+export const postApplication = asyncHandler(async (req, res, next) => {
   const { role } = req.user;
   if (role === "Employer") {
-    return next(
-      new ErrorHandler("Employer not allowed to access this resource.", 400)
-    );
+    throw forbidden("Employer not allowed to access this resource.");
   }
   if (!req.files || Object.keys(req.files).length === 0) {
-    return next(new ErrorHandler("Resume File Required!", 400));
+    throw forbidden("Resume File Required!");
   }
 
   const { resume } = req.files;
   const allowedFormats = ["image/png", "image/jpeg", "image/webp"];
   if (!allowedFormats.includes(resume.mimetype)) {
-    return next(
-      new ErrorHandler("Invalid file type. Please upload a PNG file.", 400)
-    );
+    throw forbidden("Invalid file type. Please upload a PNG file.");
   }
   const cloudinaryResponse = await cloudinary.uploader.upload(
     resume.tempFilePath
@@ -85,7 +75,7 @@ export const postApplication = catchAsyncErrors(async (req, res, next) => {
       "Cloudinary Error:",
       cloudinaryResponse.error || "Unknown Cloudinary error"
     );
-    return next(new ErrorHandler("Failed to upload Resume to Cloudinary", 500));
+    throw new AppError("Failed to upload Resume to Cloudinary", 500);
   }
   const { name, email, coverLetter, phone, address, jobId } = req.body;
   const applicantID = {
@@ -93,11 +83,11 @@ export const postApplication = catchAsyncErrors(async (req, res, next) => {
     role: "Job Seeker",
   };
   if (!jobId) {
-    return next(new ErrorHandler("Job not found!", 404));
+    throw notFound("Job not found!");
   }
   const jobDetails = await Job.findById(jobId);
   if (!jobDetails) {
-    return next(new ErrorHandler("Job not found!", 404));
+    throw notFound("Job not found!");
   }
 
   const employerID = {
@@ -114,7 +104,7 @@ export const postApplication = catchAsyncErrors(async (req, res, next) => {
     !employerID ||
     !resume
   ) {
-    return next(new ErrorHandler("Please fill all fields.", 400));
+    throw forbidden("Please fill all fields.");
   }
   const application = await Application.create({
     name,

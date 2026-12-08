@@ -39,4 +39,12 @@ dbConnection();
 
 app.use(errorMiddleware);
 
+// don't let one bad request take the whole server down
+process.on("uncaughtException", (err) => {
+  console.error("uncaughtException", err);
+});
+process.on("unhandledRejection", (reason) => {
+  console.error("unhandledRejection", reason);
+});
+
 export default app;

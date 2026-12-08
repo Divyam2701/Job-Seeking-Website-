@@ -1,6 +1,6 @@
 import { User } from "../models/userSchema.js";
-import { catchAsyncErrors } from "./catchAsyncError.js";
-import ErrorHandler from "./error.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import AppError from "../utils/AppError.js";
 import jwt from "jsonwebtoken";
 
 export const isAuthenticated = (req, res, next) => {

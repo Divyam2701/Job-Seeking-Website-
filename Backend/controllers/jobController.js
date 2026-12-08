@@ -1,9 +1,9 @@
-import { catchAsyncErrors } from "../middlewares/catchAsyncError.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 import { Job } from "../models/jobSchema.js";
-import ErrorHandler from "../middlewares/error.js";
+import AppError, { badRequest, forbidden, notFound } from "../utils/AppError.js";
 
 
-export const getAllJobs = catchAsyncErrors(async (req, res, next) => {
+export const getAllJobs = asyncHandler(async (req, res, next) => {
   const jobs = await Job.find({ expired: false });
   res.status(200).json({
     success: true,
@@ -11,15 +11,10 @@ export const getAllJobs = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-export const postJob = catchAsyncErrors(async (req,res,next) => {
+export const postJob = asyncHandler(async (req,res,next) => {
     const{role} = req.user;
     if (role === "Job Seeker") {
-        return next(
-            new ErrorHandler(
-                "Job Seeker is not allowed to access this resources!",
-                400
-            )
-        );
+        throw forbidden("Job Seeker is not allowed to access this resources!");
     }
     const {
         title,
@@ -34,22 +29,15 @@ export const postJob = catchAsyncErrors(async (req,res,next) => {
       } = req.body;
 
     if (!title || !description || !category || !country || !city || !location) {
-        return next(new ErrorHandler("Please provide full job details.", 400));
+        throw forbidden("Please provide full job details.");
     }
 
     if ((!salaryFrom || !salaryTo) && !fixedSalary) {
-        return next(
-          new ErrorHandler(
-            "Please either provide fixed salary or ranged salary.",
-            400
-          )
-        );
+        throw forbidden("Please either provide fixed salary or ranged salary.");
     }
 
     if (salaryFrom && salaryTo && fixedSalary) {
-        return next(
-          new ErrorHandler("Cannot Enter Fixed and Ranged Salary together.", 400)
-        );
+        throw forbidden("Cannot Enter Fixed and Ranged Salary together.");
     }
 
     const postedBy = req.user._id;
@@ -73,12 +61,10 @@ export const postJob = catchAsyncErrors(async (req,res,next) => {
   });
 });
 
-export const getMyJobs = catchAsyncErrors(async (req, res, next) => {
+export const getMyJobs = asyncHandler(async (req, res, next) => {
   const { role } = req.user;
   if (role === "Job Seeker") {
-    return next(
-      new ErrorHandler("Job Seeker not allowed to access this resource.", 400)
-    );
+    throw forbidden("Job Seeker not allowed to access this resource.");
   }
   const myJobs = await Job.find({ postedBy: req.user._id });
   res.status(200).json({
@@ -87,17 +73,15 @@ export const getMyJobs = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-export const updateJob = catchAsyncErrors(async (req, res, next) => {
+export const updateJob = asyncHandler(async (req, res, next) => {
   const { role } = req.user;
   if (role === "Job Seeker") {
-    return next(
-      new ErrorHandler("Job Seeker not allowed to access this resource.", 400)
-    );
+    throw forbidden("Job Seeker not allowed to access this resource.");
   }
   const { id } = req.params;
   let job = await Job.findById(id);
   if (!job) {
-    return next(new ErrorHandler("OOPS! Job not found.", 404));
+    throw notFound("OOPS! Job not found.");
   }
   job = await Job.findByIdAndUpdate(id, req.body, {
     new: true,
@@ -111,17 +95,15 @@ export const updateJob = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-export const deleteJob = catchAsyncErrors(async (req, res, next) => {
+export const deleteJob = asyncHandler(async (req, res, next) => {
   const { role } = req.user;
   if (role === "Job Seeker") {
-    return next(
-      new ErrorHandler("Job Seeker not allowed to access this resource.", 400)
-    );
+    throw forbidden("Job Seeker not allowed to access this resource.");
   }
   const { id } = req.params;
   const job = await Job.findById(id);
   if (!job) {
-    return next(new ErrorHandler("OOPS! Job not found.", 404));
+    throw notFound("OOPS! Job not found.");
   }
   await job.deleteOne();
   res.status(200).json({
@@ -130,19 +112,19 @@ export const deleteJob = catchAsyncErrors(async (req, res, next) => {
   });
 });
 
-export const getSingleJob = catchAsyncErrors(async (req, res, next) => {
+export const getSingleJob = asyncHandler(async (req, res, next) => {
   const { id } = req.params;
   try {
     const job = await Job.findById(id);
     if (!job) {
-      return next(new ErrorHandler("Job not found.", 404));
+      throw notFound("Job not found.");
     }
     res.status(200).json({
       success: true,
       job,
     });
   } catch (error) {
-    return next(new ErrorHandler(`Invalid ID / CastError`, 404));
+    throw notFound(`Invalid ID / CastError`);
   }
 });
 
