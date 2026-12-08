@@ -21,12 +21,12 @@ const App = () => {
                 <Navbar />
                 <Routes>
                     <Route path="/" element={<Home />} />
-                    <Route path="/job/getall" element={<Jobs />} />
-                    <Route path="/job/:id" element={<JobDetails />} />
-                    <Route path="/application/:id" element={<Application />} />
-                    <Route path="/applications/me" element={<MyApplications />} />
-                    <Route path="/job/post" element={<PostJobs />} />
-                    <Route path="/job/me" element={<MyJobs />} />
+                    <Route path="/jobs" element={<Jobs />} />
+                    <Route path="/jobs/:id" element={<JobDetails />} />
+                    <Route path="/jobs/new" element={<PostJobs />} />
+                    <Route path="/jobs/mine" element={<MyJobs />} />
+                    <Route path="/apply/:id" element={<Application />} />
+                    <Route path="/applications" element={<MyApplications />} />
                     <Route path="*" element={<NotFound />} />
                 </Routes>
                 <Footer />

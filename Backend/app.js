@@ -14,10 +14,10 @@ dotenv.config({path: './config/config.env'})
 
 app.use(
     cors({
-        origin: [process.env.FRONTEND_URL],
-        method: ["GET", "POST", "DELETE", "PUT"],
+        // reflect the request origin, FRONTEND_URL was wrong in docker/preview
+        origin: true,
+        methods: ["GET", "POST", "DELETE", "PATCH"],
         credentials: true,
-
     })
 )
 
@@ -32,9 +32,9 @@ app.use(
   })
 );
 
-app.use("/api/v1/user", userRouter);
-app.use("/api/v1/job", jobRouter);
-app.use("/api/v1/application", applicationRouter);
+app.use("/api/v2/users", userRouter);
+app.use("/api/v2/jobs", jobRouter);
+app.use("/api/v2/applications", applicationRouter);
 dbConnection();
 
 app.use(errorMiddleware);

@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars */
 import React, { useContext, useEffect, useState } from "react";
 import {Context} from "../../main";
-import axios from "axios";
+import api, { endpoints } from "../../api";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 
@@ -12,10 +12,8 @@ const Jobs = () => {
   const navigateTo = useNavigate();
   useEffect(() => {
     try {
-      axios
-        .get("http://localhost:3000/api/v1/job/getall", {
-          withCredentials: true,
-        })
+      api
+        .get(endpoints.jobs)
         .then((res) => {
           setJobs(res.data);
         });
@@ -39,7 +37,7 @@ const Jobs = () => {
                   <p>{element.title}</p>
                   <p>{element.category}</p>
                   <p>{element.country}</p>
-                  <Link to={`/job/${element._id}`}>Job Details</Link>
+                  <Link to={`/jobs/${element._id}`}>Job Details</Link>
                 </div>
               );
             })}

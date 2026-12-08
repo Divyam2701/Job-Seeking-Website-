@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 import React, { useState, useEffect, useContext } from "react";
-import axios from "axios";
+import api, { endpoints } from "../../api";
 import { Context } from '../../main';
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -11,10 +11,8 @@ const Jobs = () => {
   const { isAuthorized, user } = useContext(Context);
 
   useEffect(() => {
-    axios
-      .get(`http://localhost:3000/api/v1/job/${id}`, {
-        withCredentials: true,
-      })
+    api
+      .get(endpoints.job(id))
       .then((res) => {
         setJob(res.data.job);
       })

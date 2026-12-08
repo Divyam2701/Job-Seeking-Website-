@@ -2,7 +2,7 @@
 import React, { useContext, useState } from 'react'
 import {Context} from "../../main";
 import { useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
+import api, { endpoints } from "../../api";
 import toast from 'react-hot-toast';
 
 const Application = () => {
@@ -37,11 +37,10 @@ const Application = () => {
     formData.append("jobId", id);
 
     try {
-      const { data } = await axios.post(
-        "http://localhost:3000/api/v1/application/post",
+      const { data } = await api.post(
+        endpoints.applications,
         formData,
         {
-          withCredentials: true,
           headers: {
             "Content-Type": "multipart/form-data",
           },
@@ -54,7 +53,7 @@ const Application = () => {
       setAddress("");
       setResume("");
       toast.success(data.message);
-      navigateTo("/job/getall");
+      navigateTo("/jobs");
     } catch (error) {
       toast.error(error.response.data.message);
     }

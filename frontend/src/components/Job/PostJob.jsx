@@ -1,7 +1,7 @@
 // eslint-disable-next-line no-unused-vars
 import React, { useContext, useState, useEffect } from "react";
 import { Context } from "../../main";
-import axios from "axios";
+import api, { endpoints } from "../../api";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 
@@ -43,8 +43,7 @@ const PostJobs = () => {
                     : { salaryFrom, salaryTo }),
             };
 
-            await axios.post("http://localhost:3000/api/v1/job/post", postData, {
-                withCredentials: true,
+            await api.post(endpoints.jobs, postData, {
                 headers: {
                     "Content-Type": "application/json",
                 },

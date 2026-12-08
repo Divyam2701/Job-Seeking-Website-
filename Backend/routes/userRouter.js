@@ -3,7 +3,8 @@ import { getUser } from "../controllers/userController.js";
 import { isAuthenticated } from "../middlewares/auth.js";
 
 const router = express.Router();
-router.get("/getUser", isAuthenticated, getUser);
 
+// REST style: /api/v2/users
+router.get("/me", isAuthenticated, getUser);
 
 export default router;

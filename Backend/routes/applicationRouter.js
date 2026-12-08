@@ -1,20 +1,20 @@
 import express from "express";
-import {employerGetAllApplications, 
-        jobseekerDeleteApplication, 
-        jobseekerGetAllApplications,
-        postApplication
+import {
+  employerGetAllApplications,
+  jobseekerDeleteApplication,
+  jobseekerGetAllApplications,
+  postApplication,
 } from "../controllers/applicationController.js";
-import {isAuthenticated} from "../middlewares/auth.js";
-
+import { isAuthenticated } from "../middlewares/auth.js";
 
 const router = express.Router();
-router.get("/jobseeker/getall", isAuthenticated ,jobseekerGetAllApplications);
-router.get("/employer/getall", isAuthenticated ,employerGetAllApplications);
-router.delete("/delete/:id", isAuthenticated ,jobseekerDeleteApplication);
-router.post("/post", isAuthenticated ,postApplication);
+
+// REST style: /api/v2/applications
+router.use(isAuthenticated);
+
+router.post("/", postApplication);
+router.get("/received", employerGetAllApplications);
+router.get("/sent", jobseekerGetAllApplications);
+router.delete("/:id", jobseekerDeleteApplication);
 
 export default router;
-
-
-
-
