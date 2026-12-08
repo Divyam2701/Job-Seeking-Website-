@@ -8,21 +8,24 @@ import { Link } from "react-router-dom";
 
 const Jobs = () => {
     const [jobs, setJobs] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const { isAuthorized } = useContext(Context);
   const navigateTo = useNavigate();
   useEffect(() => {
-    try {
-      axios
-        .get("http://localhost:3000/api/v1/job/getall", {
-          withCredentials: true,
-        })
-        .then((res) => {
-          setJobs(res.data);
-        });
-    } catch (error) {
-      console.log(error);
-    }
-  }, []);
+    axios
+      .get("http://localhost:3000/api/v1/job/getall", {
+        params: { page, limit: 9 },
+        withCredentials: true,
+      })
+      .then((res) => {
+        setJobs(res.data);
+        setTotalPages(res.data.totalPages || 1);
+      })
+      .catch((error) => {
+        console.log(error.response?.data?.message || error);
+      });
+  }, [page]);
   if (!isAuthorized) {
     navigateTo("/login");
   }
@@ -44,6 +47,25 @@ const Jobs = () => {
               );
             })}
         </div>
+        {totalPages > 1 && (
+          <div className="pagination">
+            <button
+              onClick={() => setPage((p) => p - 1)}
+              disabled={page <= 1}
+            >
+              Previous
+            </button>
+            <span>
+              Page {page} of {totalPages}
+            </span>
+            <button
+              onClick={() => setPage((p) => p + 1)}
+              disabled={page >= totalPages}
+            >
+              Next
+            </button>
+          </div>
+        )}
       </div>
     </section>
 

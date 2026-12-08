@@ -661,6 +661,26 @@ p {
   }
 }
 
+.jobs .container .pagination {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 18px;
+  color: #2d5649;
+}
+.jobs .container .pagination button {
+  padding: 8px 22px;
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+  color: rgb(233, 249, 255);
+  background: #2d5649;
+}
+.jobs .container .pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .jobDetail {
   background: #f1f3f6;
   padding: 50px 20px;

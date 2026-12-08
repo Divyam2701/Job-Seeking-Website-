@@ -3,11 +3,32 @@ import { Job } from "../models/jobSchema.js";
 import ErrorHandler from "../middlewares/error.js";
 
 
+const DEFAULT_PAGE_SIZE = 9;
+const MAX_PAGE_SIZE = 50;
+
 export const getAllJobs = catchAsyncErrors(async (req, res, next) => {
-  const jobs = await Job.find({ expired: false });
+  const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+  const limit = Math.min(
+    Math.max(parseInt(req.query.limit, 10) || DEFAULT_PAGE_SIZE, 1),
+    MAX_PAGE_SIZE
+  );
+  const filter = { expired: false };
+
+  const [jobs, totalJobs] = await Promise.all([
+    Job.find(filter)
+      .sort({ jobPostedOn: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit),
+    Job.countDocuments(filter),
+  ]);
+
   res.status(200).json({
     success: true,
     jobs,
+    page,
+    limit,
+    totalJobs,
+    totalPages: Math.max(Math.ceil(totalJobs / limit), 1),
   });
 });
 
