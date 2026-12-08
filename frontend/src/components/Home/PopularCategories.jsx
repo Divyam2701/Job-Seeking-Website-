@@ -34,7 +34,7 @@ const HeroSection = () => {
         {
           id: 4,
           title: "MERN STACK Development",
-          subTitle: "1000+ Open Postions",
+          subTitle: "1000+ Open Positions",
           icon: <FaReact />,
         },
         {
