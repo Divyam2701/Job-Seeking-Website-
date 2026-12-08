@@ -635,6 +635,11 @@ p {
   font-size: 1rem;
   color: gray;
 }
+.jobs .container .banner .card p.salary {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #2d5649;
+}
 .jobs .container .banner .card a {
   text-decoration: none;
   padding: 7px;

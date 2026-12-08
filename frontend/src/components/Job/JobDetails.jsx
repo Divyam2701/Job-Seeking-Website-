@@ -3,6 +3,7 @@ import React, { useState, useEffect, useContext } from "react";
 import axios from "axios";
 import { Context } from '../../main';
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { formatSalary } from "../../utils/formatSalary";
 
 const Jobs = () => {
   const { id } = useParams();
@@ -57,14 +58,7 @@ const Jobs = () => {
               Job Posted On: <span>{job.jobPostedOn}</span>
             </p>
             <p>
-              Salary:{" "}
-              {job.fixedSalary ? (
-                <span>{job.fixedSalary}</span>
-              ) : (
-                <span>
-                  {job.salaryFrom} - {job.salaryTo}
-                </span>
-              )}
+              Salary: <span>{formatSalary(job)}</span>
             </p>
             {user && user.role === "Employer" ? (
               <></>

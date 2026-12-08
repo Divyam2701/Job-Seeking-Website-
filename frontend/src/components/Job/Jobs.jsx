@@ -4,6 +4,7 @@ import {Context} from "../../main";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
+import { formatSalary } from "../../utils/formatSalary";
 
 
 const Jobs = () => {
@@ -39,6 +40,7 @@ const Jobs = () => {
                   <p>{element.title}</p>
                   <p>{element.category}</p>
                   <p>{element.country}</p>
+                  <p className="salary">{formatSalary(element, { compact: true })}</p>
                   <Link to={`/job/${element._id}`}>Job Details</Link>
                 </div>
               );
