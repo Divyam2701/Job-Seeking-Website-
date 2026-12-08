@@ -2,11 +2,12 @@ version: "3.8"
 
 services:
   mongo:
-    image: mongo:6
+    image: mongo:latest
     container_name: jobseeking-mongo
     restart: always
+    command: ["mongod", "--bind_ip_all", "--maxConns", "2000"]
     ports:
-      - "27017:27017"
+      - "0.0.0.0:27017:27017"
     volumes:
       - mongo_data:/data/db
 
@@ -17,12 +18,17 @@ services:
     restart: always
     environment:
       - MONGO_URI=mongodb://mongo:27017/Job_Seeking_Web
+      - DB_NAME=Job_Seeking_Web
       - FRONTEND_URL=http://localhost:5173
       - PORT=3000
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 10s
+      retries: 3
     ports:
       - "3000:3000"
-    depends_on:
-      - mongo
+    # depends_on:
+    #   - mongo
 
   frontend:
     build:

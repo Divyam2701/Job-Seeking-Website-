@@ -6,7 +6,7 @@ import fileUpload from "express-fileupload";
 import userRouter from "./routes/userRouter.js";
 import applicationRouter from "./routes/applicationRouter.js";
 import jobRouter from "./routes/jobRouter.js";
-import {dbConnection} from "./database/dbConnection.js"
+import {dbConnection, isDbReady, dbDebugInfo} from "./database/dbConnection.js"
 import {errorMiddleware} from "./middlewares/error.js"
 
 const app = express();
@@ -20,6 +20,15 @@ app.use(
 
     })
 )
+
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok", db: isDbReady() });
+});
+
+// WIP: remove before release
+app.get("/debug/db", (req, res) => {
+  res.status(200).json(dbDebugInfo());
+});
 
 app.use(cookieParser());
 app.use(express.json());
@@ -35,7 +44,8 @@ app.use(
 app.use("/api/v1/user", userRouter);
 app.use("/api/v1/job", jobRouter);
 app.use("/api/v1/application", applicationRouter);
-dbConnection();
+// dbConnection() moved to server.js so the server can start without waiting on mongo
+// dbConnection();
 
 app.use(errorMiddleware);
 
